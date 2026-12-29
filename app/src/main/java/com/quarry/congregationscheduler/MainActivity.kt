@@ -3412,9 +3412,6 @@ private fun WorkspaceTimePicker(value: String, enabled: Boolean, onChange: (Stri
 private fun dayName(day: Int): String = when(day) { 1->"Monday";2->"Tuesday";3->"Wednesday";4->"Thursday";5->"Friday";6->"Saturday";7->"Sunday";else->"Day" }
 
 @Composable
-private fun GenerateDialogContent(onConfirm: () -> Unit) { Text("Review the generated draft before applying it.") }
-
-@Composable
 private fun SettingSection(title: String, subtitle: String, icon: String, open: Boolean, onClick: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Surface(
         shape = MaterialTheme.shapes.medium,
