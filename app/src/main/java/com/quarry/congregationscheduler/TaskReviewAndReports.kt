@@ -15,7 +15,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.animateContentSize
 import androidx.compose.material3.*
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +52,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 internal fun TaskReviewScreen(store: AppStore, onViewTopPerformers: () -> Unit, onReview: suspend (Meeting, Slot, String, Person?, String?) -> Unit) {
     val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
     var weekStart by remember { mutableStateOf(LocalDate.now().minusDays((LocalDate.now().dayOfWeek.value - 1).toLong())) }
     var meetings by remember { mutableStateOf<List<Meeting>>(emptyList()) }
     var reviews by remember { mutableStateOf<List<TaskReview>>(emptyList()) }
@@ -113,7 +117,7 @@ internal fun TaskReviewScreen(store: AppStore, onViewTopPerformers: () -> Unit, 
                 val reviewed = assigned.count { slot -> statusBySlot["${meeting.date}|${meeting.type}|${slot.department}|${slot.key.removePrefix("dept:")}"] != null }
                 val key = "${meeting.date}|${meeting.type}"
                 val isExpanded = key in expanded
-                OutlinedCard(Modifier.fillMaxWidth()) {
+                OutlinedCard(Modifier.fillMaxWidth().animateContentSize()) {
                     val remaining = assigned.size - reviewed
                     val badgeText = if (remaining == 0) "All reviewed" else "$remaining left"
                     val badgeContainer = if (remaining == 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.tertiaryContainer
@@ -134,6 +138,7 @@ internal fun TaskReviewScreen(store: AppStore, onViewTopPerformers: () -> Unit, 
                             }
                         },
                         modifier = Modifier.clickable(role = Role.Button) {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             expanded = if (isExpanded) expanded - key else expanded + key
                         }.semantics { stateDescription = if (isExpanded) "Expanded" else "Collapsed" },
                         colors = ListItemDefaults.colors(
