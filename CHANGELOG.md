@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.83
+- Standardize page title casing (`Export Schedule`) and group the More menu into Operations, Insights, and System sections.
+- Add assignment status pill badges and a quick-jump `Fill open slots` action on Home, plus color-coded status badges in Manage Schedule and Task Review.
+- Show filtered personnel counts in People Directory and state-aware labels (`Share PNG`, `Preparing image…`, `No meetings this week`) on the Export share button.
+- Modularize `MainActivity.kt` into focused screen and state files, add Gradle Wrapper `8.10.2`, update `.gitignore` for Android builds, and enable R8 release minification.
+
 ## 1.0.82
 - Add Terracotta and Graphite palettes for light and dark themes.
 
