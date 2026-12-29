@@ -491,14 +491,26 @@ internal fun PreviewBottomNavigation(
     val compact = LocalConfiguration.current.screenHeightDp < 420
     val destinations = navigationDestinations(canOpen)
     val rows = if (LocalDensity.current.fontScale > 1.3f && LocalConfiguration.current.screenWidthDp < 600) destinations.chunked(3) else listOf(destinations)
-    Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
-        Surface(Modifier.widthIn(max = 600.dp).fillMaxWidth(), shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    val primaryPage = remember(canOpen) { primaryNavigationPage(canOpen) }
+    val multiRow = rows.size > 1
+    Box(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
+            shape = if (multiRow) MaterialTheme.shapes.extraLarge else CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = 3.dp,
+            shadowElevation = 6.dp,
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+        ) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 rows.forEach { row ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                         row.forEach { item ->
                             val selected = navigationSelected(item.page, page, moreOpen)
+                            val isCenterPrimary = item.page == primaryPage
                             val interaction = remember(item.page) { MutableInteractionSource() }
                             val pressed by interaction.collectIsPressedAsState()
                             val scale by animateFloatAsState(
@@ -506,21 +518,30 @@ internal fun PreviewBottomNavigation(
                                 SchedulerMotion.press(),
                                 label = "navigation press"
                             )
+                            val pillColor = when {
+                                selected && isCenterPrimary -> MaterialTheme.colorScheme.primary
+                                selected -> MaterialTheme.colorScheme.secondaryContainer
+                                else -> Color.Transparent
+                            }
+                            val iconTint = when {
+                                selected && isCenterPrimary -> MaterialTheme.colorScheme.onPrimary
+                                selected -> MaterialTheme.colorScheme.onSecondaryContainer
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant
+                            }
                             Column(Modifier.weight(1f).clip(MaterialTheme.shapes.medium)
                                 .testTag("nav-${item.page}")
                                 .selectable(selected = selected, interactionSource = interaction, indication = null, role = Role.Tab,
                                     onClick = { if (item.page == "More") onMore() else onNavigate(item.page) })
-                                .heightIn(min = 64.dp).padding(horizontal = 2.dp, vertical = 4.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                .heightIn(min = 60.dp).padding(horizontal = 2.dp, vertical = 4.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Surface(
-                                    Modifier.widthIn(max = 64.dp).fillMaxWidth().height(if (compact) 28.dp else 34.dp)
+                                    Modifier.widthIn(max = 56.dp).fillMaxWidth().height(if (compact) 28.dp else 32.dp)
                                         .graphicsLayer(scaleX = scale, scaleY = scale),
                                     shape = CircleShape,
-                                    color = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
+                                    color = pillColor
                                 ) {
                                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                        Icon(MaterialSymbol(item.icon), null, Modifier.size(23.dp),
-                                            tint = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Icon(MaterialSymbol(item.icon), null, Modifier.size(22.dp), tint = iconTint)
                                     }
                                 }
                                 Text(item.label, style = MaterialTheme.typography.labelMedium, letterSpacing = 0.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
