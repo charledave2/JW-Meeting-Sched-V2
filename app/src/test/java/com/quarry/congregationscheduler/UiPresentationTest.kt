@@ -31,5 +31,6 @@ class UiPresentationTest {
         assertEquals("Top Performers", uiPageTitle("Top Performers"))
         assertEquals("Manage Schedule", uiPageTitle("Schedule"))
         assertEquals("Settings & Accounts", uiPageTitle("Settings & accounts"))
+        assertEquals("Export Schedule", uiPageTitle("Export Studio"))
     }
 }

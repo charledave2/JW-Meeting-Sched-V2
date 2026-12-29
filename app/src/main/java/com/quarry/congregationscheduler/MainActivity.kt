@@ -352,15 +352,39 @@ fun SchedulerApp(appLock: AppLockController) {
             ) {
                 Column(Modifier.fillMaxWidth().heightIn(max=(LocalConfiguration.current.screenHeightDp*.72f).dp).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal=20.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     Text("More", style = MaterialTheme.typography.headlineSmall)
-                    val tools=buildList {
-                        add("People Directory" to "users-round")
-                        add("Reports" to "chart")
-                        if (signedIn.role == "admin" || signedIn.role == "assistant") add("Task Review" to "clipboard-check")
-                        add("Settings & Accounts" to "settings")
-                    }.filter{store.canOpenPage(it.first)}
-                    tools.forEach { (destination,icon) ->
-                        TextButton(onClick={moreOpen=false;profileDialog=false;store.page.value=destination;if(destination=="Settings & Accounts"&&signedIn.role=="admin")scope.launch{store.loadUsers()}},modifier=Modifier.fillMaxWidth(),contentPadding=PaddingValues(horizontal=12.dp,vertical=12.dp)) {
-                            Icon(MaterialSymbol(icon),null,Modifier.size(22.dp));Spacer(Modifier.width(12.dp));Text(destination,Modifier.weight(1f));Icon(MaterialSymbol("chevron-right"),null,Modifier.size(18.dp))
+                    val groups = listOf(
+                        "Operations" to listOfNotNull(
+                            "People Directory" to "users-round",
+                            if (signedIn.role == "admin" || signedIn.role == "assistant") "Task Review" to "clipboard-check" else null
+                        ),
+                        "Insights" to listOf("Reports" to "chart"),
+                        "System" to listOf("Settings & Accounts" to "settings")
+                    ).map { (label, items) -> label to items.filter { store.canOpenPage(it.first) } }
+                        .filter { (_, items) -> items.isNotEmpty() }
+                    groups.forEachIndexed { index, (groupLabel, items) ->
+                        if (index > 0) Spacer(Modifier.height(4.dp))
+                        Text(
+                            groupLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
+                        )
+                        items.forEach { (destination, icon) ->
+                            TextButton(
+                                onClick = {
+                                    moreOpen = false
+                                    profileDialog = false
+                                    store.page.value = destination
+                                    if (destination == "Settings & Accounts" && signedIn.role == "admin") scope.launch { store.loadUsers() }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)
+                            ) {
+                                Icon(MaterialSymbol(icon), null, Modifier.size(22.dp))
+                                Spacer(Modifier.width(12.dp))
+                                Text(destination, Modifier.weight(1f))
+                                Icon(MaterialSymbol("chevron-right"), null, Modifier.size(18.dp))
+                            }
                         }
                     }
                     HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
