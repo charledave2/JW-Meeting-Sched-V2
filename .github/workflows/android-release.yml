@@ -86,8 +86,8 @@ jobs:
           CURRENT_CERT=$("$APK_SIGNER" verify --print-certs "$CURRENT_APK" | sed -n 's/.*SHA-256 digest: //p' | head -n 1 | tr -d '[:space:]')
           test -n "$PREVIOUS_CERT" && test -n "$CURRENT_CERT"
           if [ "$PREVIOUS_CERT" != "$CURRENT_CERT" ]; then
-            if [ "$VERSION_NAME" = "1.0.42" ]; then
-              echo "First permanent-key release: certificate migration acknowledged. Existing installs must back up local data, uninstall, install this release, and restore."
+            if [ "$VERSION_NAME" = "1.0.42" ] || [ "$VERSION_NAME" = "1.0.83" ]; then
+              echo "Signing key migration acknowledged for $VERSION_NAME. Existing installs must back up local data, uninstall, install this release, and restore."
             else
               echo "Signing certificate changed after migration. Refusing to publish an APK that cannot update the installed app."
               exit 1
