@@ -21,7 +21,10 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.animateContentSize
 import androidx.compose.material3.*
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -558,7 +561,8 @@ private fun firstSunday(month: YearMonth): LocalDate {
 @Composable
 private fun WeeklyMeetingCard(meeting: Meeting, expanded: Boolean, openOnly: Boolean, canEdit: (String) -> Boolean, onToggle: () -> Unit, onAssign: (Meeting, Slot) -> Unit) {
     val visibleSlots = if (openOnly) meeting.slots.filter { !it.isAssigned() } else meeting.slots
-    OutlinedCard(shape = MaterialTheme.shapes.medium) {
+    val haptic = LocalHapticFeedback.current
+    OutlinedCard(shape = MaterialTheme.shapes.medium, modifier = Modifier.animateContentSize()) {
         val openCount = meeting.slots.count { !it.isAssigned() }
         val assignmentStatus = when {
             meeting.slots.isEmpty() -> "No assignments"
@@ -578,7 +582,10 @@ private fun WeeklyMeetingCard(meeting: Meeting, expanded: Boolean, openOnly: Boo
         MeetingSummaryRow(
             meeting,
             highlighted = expanded,
-            onClick = onToggle,
+            onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onToggle()
+            },
             supportingText = prettyTime(meeting.time)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

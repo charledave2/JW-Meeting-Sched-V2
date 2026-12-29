@@ -16,6 +16,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +51,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 internal fun PeopleScreen(store: AppStore) {
     val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
     val historyReviews = store.allTaskReviews.value ?: store.taskReviews.value
     val currentData = store.data.value.takeIf { store.dataMonth.value == store.month.value }
     val people = currentData?.people.orEmpty()
@@ -98,7 +101,14 @@ internal fun PeopleScreen(store: AppStore) {
             horizontalArrangement = Arrangement.spacedBy(SchedulerSpacing.small)
         ) {
             listOf("All statuses", "Active", "Inactive / unavailable").forEach { label ->
-                FilterChip(selected = filter == label, onClick = { filter = label }, label = { Text(label) })
+                FilterChip(
+                    selected = filter == label,
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        filter = label
+                    },
+                    label = { Text(label) }
+                )
             }
         }
         when {
