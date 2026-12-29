@@ -106,6 +106,13 @@ internal fun ExportScreen(store: AppStore) {
             }
         }
         Surface(tonalElevation = 2.dp, color = MaterialTheme.colorScheme.background) {
+            val canShare = poster != null && selectedMeetings.isNotEmpty() && loadError == null
+            val shareLabel = when {
+                canShare -> "Share PNG"
+                loadError != null -> "Share unavailable"
+                exportData != null && selectedMeetings.isEmpty() -> "No meetings this week"
+                else -> "Preparing image…"
+            }
             Button(onClick = {
                 val image = poster
                 if (image != null) scope.launch {
@@ -122,10 +129,10 @@ internal fun ExportScreen(store: AppStore) {
                         android.widget.Toast.makeText(context, e.message ?: "Could not prepare schedule image.", android.widget.Toast.LENGTH_LONG).show()
                     }
                 }
-            }, enabled = poster != null && selectedMeetings.isNotEmpty() && loadError == null, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp).heightIn(min = 54.dp), shape = CircleShape) {
+            }, enabled = canShare, modifier = Modifier.fillMaxWidth().padding(horizontal = SchedulerSpacing.large, vertical = 10.dp).heightIn(min = 54.dp), shape = CircleShape) {
                 Icon(MaterialSymbol("share-2"), null, Modifier.size(20.dp))
                 Spacer(Modifier.width(SchedulerSpacing.small))
-                Text("Share schedule")
+                Text(shareLabel)
             }
         }
     }
