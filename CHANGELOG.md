@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.84
+- Add smooth expand/collapse animations (`animateContentSize`) to meeting cards in Manage Schedule and Task Review.
+- Add subtle haptic feedback when toggling meeting cards and selecting filter chips in People Directory.
+
 ## 1.0.83
 - Standardize page title casing (`Export Schedule`) and group the More menu into Operations, Insights, and System sections.
 - Add assignment status pill badges and a quick-jump `Fill open slots` action on Home, plus color-coded status badges in Manage Schedule and Task Review.
