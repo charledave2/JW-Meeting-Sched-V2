@@ -114,10 +114,25 @@ internal fun TaskReviewScreen(store: AppStore, onViewTopPerformers: () -> Unit, 
                 val key = "${meeting.date}|${meeting.type}"
                 val isExpanded = key in expanded
                 OutlinedCard(Modifier.fillMaxWidth()) {
+                    val remaining = assigned.size - reviewed
+                    val badgeText = if (remaining == 0) "All reviewed" else "$remaining left"
+                    val badgeContainer = if (remaining == 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.tertiaryContainer
+                    val badgeContent = if (remaining == 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onTertiaryContainer
                     ListItem(
                         headlineContent = { Text("${meetingTitle(meeting)}, ${friendlyDate(meeting.date)}") },
-                        supportingContent = { Text("${prettyTime(meeting.time)} · $reviewed of ${assigned.size} reviewed") },
-                        trailingContent = { Icon(MaterialSymbol(if (isExpanded) "chevron-up" else "chevron-down"), null) },
+                        supportingContent = { Text(prettyTime(meeting.time)) },
+                        trailingContent = {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Surface(shape = CircleShape, color = badgeContainer, contentColor = badgeContent) {
+                                    Text(
+                                        badgeText,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    )
+                                }
+                                Icon(MaterialSymbol(if (isExpanded) "chevron-up" else "chevron-down"), null)
+                            }
+                        },
                         modifier = Modifier.clickable(role = Role.Button) {
                             expanded = if (isExpanded) expanded - key else expanded + key
                         }.semantics { stateDescription = if (isExpanded) "Expanded" else "Collapsed" },
