@@ -101,7 +101,30 @@ internal fun HomeScreen(store: AppStore, onGo: (String) -> Unit, onOpenCalendar:
                 verticalArrangement = Arrangement.spacedBy(SchedulerSpacing.xSmall)
             ) {
                 val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                Text("Next meeting", style = MaterialTheme.typography.labelLarge, color = contentColor)
+                val nextOpen = next.slots.count { !it.isAssigned() }
+                val nextBadge = when {
+                    next.slots.isEmpty() -> "No assignments"
+                    nextOpen == 0 -> "All assigned"
+                    else -> "$nextOpen open"
+                }
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Next meeting", style = MaterialTheme.typography.labelLarge, color = contentColor)
+                    Surface(
+                        shape = CircleShape,
+                        color = contentColor.copy(alpha = 0.14f),
+                        contentColor = contentColor
+                    ) {
+                        Text(
+                            nextBadge,
+                            style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                }
                 Text("${meetingTitle(next)} Meeting", style = MaterialTheme.typography.headlineSmall, color = contentColor)
                 Text("${friendlyDate(next.date)} · ${prettyTime(next.time)}", color = contentColor)
                 Row(
@@ -110,7 +133,16 @@ internal fun HomeScreen(store: AppStore, onGo: (String) -> Unit, onOpenCalendar:
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("View calendar", style = MaterialTheme.typography.labelLarge, color = contentColor)
-                    Icon(MaterialSymbol("chevron-right"), null, tint = contentColor)
+                    if (nextOpen > 0 && store.canOpenPage("Manage Schedule")) {
+                        TextButton(
+                            onClick = { onGo("Manage Schedule") },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                        ) {
+                            Text("Fill open slots", style = MaterialTheme.typography.labelLarge, color = contentColor)
+                        }
+                    } else {
+                        Icon(MaterialSymbol("chevron-right"), null, tint = contentColor)
+                    }
                 }
             }
         } else EmptyCard("No upcoming meetings found.") }
@@ -137,7 +169,15 @@ internal fun HomeScreen(store: AppStore, onGo: (String) -> Unit, onOpenCalendar:
         }
         if(store.canOpenPage("Schedule Calendar")) {
         SectionTitle("This Week", "Calendar") { onOpenCalendar(null) }
-        data?.meetings?.filter { it.date >= today }?.take(3)?.forEach { m -> RowCard(title = "${meetingTitle(m)} · ${friendlyDate(m.date)}", subtitle = prettyTime(m.time)) { onOpenCalendar(runCatching { LocalDate.parse(m.date) }.getOrNull()) } }
+        data?.meetings?.filter { it.date >= today }?.take(3)?.forEach { m ->
+            val openCount = m.slots.count { !it.isAssigned() }
+            val statusText = when {
+                m.slots.isEmpty() -> "No assignments"
+                openCount == 0 -> "All assigned"
+                else -> "$openCount open"
+            }
+            RowCard(title = "${meetingTitle(m)} · ${friendlyDate(m.date)}", subtitle = "${prettyTime(m.time)} · $statusText") { onOpenCalendar(runCatching { LocalDate.parse(m.date) }.getOrNull()) }
+        }
         }
         Spacer(Modifier.height(18.dp))
     }
@@ -525,13 +565,32 @@ private fun WeeklyMeetingCard(meeting: Meeting, expanded: Boolean, openOnly: Boo
             openCount == 0 -> "All assigned"
             else -> "$openCount open"
         }
+        val badgeContainer = when {
+            meeting.slots.isEmpty() -> MaterialTheme.colorScheme.surfaceContainerHigh
+            openCount == 0 -> MaterialTheme.colorScheme.primaryContainer
+            else -> MaterialTheme.colorScheme.tertiaryContainer
+        }
+        val badgeContent = when {
+            meeting.slots.isEmpty() -> MaterialTheme.colorScheme.onSurfaceVariant
+            openCount == 0 -> MaterialTheme.colorScheme.onPrimaryContainer
+            else -> MaterialTheme.colorScheme.onTertiaryContainer
+        }
         MeetingSummaryRow(
             meeting,
             highlighted = expanded,
             onClick = onToggle,
-            supportingText = "${prettyTime(meeting.time)} · $assignmentStatus"
+            supportingText = prettyTime(meeting.time)
         ) {
-            Icon(MaterialSymbol(if (expanded) "chevron-up" else "chevron-down"), if (expanded) "Collapse meeting" else "Expand meeting")
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Surface(shape = CircleShape, color = badgeContainer, contentColor = badgeContent) {
+                    Text(
+                        assignmentStatus,
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+                Icon(MaterialSymbol(if (expanded) "chevron-up" else "chevron-down"), if (expanded) "Collapse meeting" else "Expand meeting")
+            }
         }
         if (expanded && visibleSlots.isEmpty()) {
             ListItem(headlineContent = { Text("No assignments") })

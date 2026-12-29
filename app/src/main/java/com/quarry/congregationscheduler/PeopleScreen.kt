@@ -66,7 +66,8 @@ internal fun PeopleScreen(store: AppStore) {
         BoxWithConstraints(Modifier.fillMaxWidth().padding(top = SchedulerSpacing.medium)) {
             val stack = maxWidth < 320.dp || LocalDensity.current.fontScale > 1.2f
             val summary: @Composable () -> Unit = {
-                Text("${people.size} personnel", style = MaterialTheme.typography.titleMedium)
+                val filtered = query.isNotBlank() || filter != "All statuses"
+                Text(if (filtered) "${shown.size} of ${people.size} personnel" else "${people.size} personnel", style = MaterialTheme.typography.titleMedium)
                 Text(workspaceGroupSummary(store.workspaceConfig?.groupCount), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             val add: @Composable () -> Unit = {
