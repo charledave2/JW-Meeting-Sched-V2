@@ -1,32 +1,34 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
+# Gradle & Android build outputs
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
 
-# Dependencies & Build outputs
-node_modules
-dist
-dist-ssr
-*.local
-*.tsbuildinfo
-
-# Environment variables (iwas leak ng API keys)
+# Signing & Secrets (iwas leak ng keys/credentials)
+*.jks
+*.keystore
+signing.properties
 .env
 .env.local
 .env.*.local
 
+# Logs
+logs/
+*.log
+
 # Editor & OS files
+.idea/
+*.iml
 .vscode/*
 !.vscode/extensions.json
-.idea
 .DS_Store
 Thumbs.db
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
 *.sw?

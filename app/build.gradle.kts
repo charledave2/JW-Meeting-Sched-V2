@@ -1,8 +1,8 @@
 plugins {
-    id("com.google.gms.google-services")
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.gms.google-services")
 }
 
 val releaseStoreFile = System.getenv("ANDROID_RELEASE_STORE_FILE")
@@ -40,6 +40,12 @@ android {
         }
         getByName("release") {
             buildConfigField("boolean", "FCM_ENABLED", "true")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             signingConfig = signingConfigs.getByName("release")
         }
     }

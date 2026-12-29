@@ -74,7 +74,7 @@ object ScheduleWidgets {
         views.setTextViewText(R.id.widget_congregation, prefs.getString("congregation", "JW Task Scheduler") ?: "JW Task Scheduler")
         views.setTextViewText(R.id.widget_date, if (stillUpcoming) date else "Open app to refresh schedule")
         views.setTextViewText(R.id.widget_time, if (stillUpcoming) prefs.getString("time", "") else "")
-        views.setTextViewText(R.id.widget_countdown, if (stillUpcoming && meetingDate != null) countdown(meetingDate) else "")
+        views.setTextViewText(R.id.widget_countdown, meetingDate?.takeIf { stillUpcoming }?.let(::countdown).orEmpty())
         if (layout == R.layout.widget_schedule_wide) {
             views.setTextViewText(R.id.widget_meeting_title, prefs.getString("title", "NEXT MEETING") ?: "NEXT MEETING")
         }
